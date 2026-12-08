@@ -1,12 +1,13 @@
 'use strict';
 const {groups, resources, cards: seedCards} = window.MATERIALS;
+const studyPacks = window.DOCUMENT_STUDY || {};
 const KEY = 'compas-analisis-v1';
 const byId = Object.fromEntries(resources.map(r => [r.id, r]));
 const groupById = Object.fromEntries(groups.map(g => [g.id, g]));
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const blankState = () => ({app:'compas', version:1, status:{}, notes:{}, favorites:[], ratings:{}, customCards:[], last:null});
+const blankState = () => ({app:'compas', version:1, status:{}, notes:{}, favorites:[], ratings:{}, customCards:[], tests:{}, last:null});
 let state = blankState(), storageOK = true;
 function validateState(x) {
   if (!x || x.app !== 'compas' || x.version !== 1) throw Error('Esta copia no corresponde a Compás.');
@@ -25,6 +26,11 @@ function validateState(x) {
   }
   const validCards = new Set([...seedCards, ...s.customCards].map(c => c.id));
   if (x.ratings && typeof x.ratings === 'object') for (const [id,v] of Object.entries(x.ratings)) if (validCards.has(id) && ['again','known'].includes(v)) s.ratings[id] = v;
+  if (x.tests && typeof x.tests === 'object') for (const [id,v] of Object.entries(x.tests)) {
+    const total = studyPacks[id]?.questions.length;
+    if (!v || !total || v.total !== total || !Number.isInteger(v.attempts) || v.attempts < 1 || !Number.isInteger(v.best) || !Number.isInteger(v.last) || v.best < 0 || v.best > total || v.last < 0 || v.last > v.best) continue;
+    s.tests[id] = {attempts:Math.min(v.attempts,100000), best:v.best, last:v.last, total};
+  }
   if (x.last && byId[x.last.id]) s.last = {id:x.last.id, page:Math.max(0,Math.min(byId[x.last.id].pages.length-1,Number.isInteger(x.last.page) ? x.last.page : 0))};
   return s;
 }
@@ -58,12 +64,13 @@ function home() {
   return `<section class="hero"><div class="hero-content"><span class="eyebrow">APUNTES ABIERTOS. IDEAS CLARAS.</span><h1>La música,<br>paso a paso.</h1><p>Las tres carpetas PAU del primer trimestre y tus dos carpetas de documentos adicionales, con sus nombres originales.</p><button class="button primary" data-action="library">Abrir mis apuntes</button></div><div class="hero-art" aria-hidden="true"><img src="${byId.r002.pages[0]}" alt=""></div></section>
   <div class="stats"><div class="stat"><strong>49</strong><span>documentos reunidos</span></div><div class="stat"><strong>${studied()}<span> / 49</span></strong><span>documentos estudiados</span></div><div class="stat"><strong>${known()}<span> / ${allCards().length}</span></strong><span>tarjetas aprendidas</span></div></div>
   ${last?`<div class="continue-card"><div><span class="eyebrow">DONDE LO DEJASTE</span><h3>${esc(last.title)}</h3><p>${esc(groupById[last.group].title)} · Página ${state.last.page+1}</p></div><button class="button" data-action="resume">Continuar leyendo</button></div>`:''}
+  <div class="continue-card study-callout"><div><span class="eyebrow">PRUEBA EL REPASO FINAL</span><h3>Hildegard von Bingen</h3><p>Un resumen, 6 tarjetas y un test de 6 preguntas al terminar el documento.</p></div><button class="button primary" data-action="study-example">Probar el ejemplo</button></div>
   <p class="material-intro">Las carpetas PAU 1, 2 y 3 pertenecen al mismo primer trimestre. La numeración identifica las carpetas.</p>${materialSections.map(block=>`<section aria-label="${esc(block.title)}"><div class="section-heading"><h2>${esc(block.title)}</h2><small>${esc(block.summary)}</small></div><div class="groups">${groups.filter(g=>g.category===block.id).map(g=>groupCard(g,groups.indexOf(g))).join('')}</div></section>`).join('')}
   <div class="section-heading"><h2>¿Probamos lo que recuerdas?</h2></div><div class="continue-card"><div><h3>Del papel a la memoria</h3><p>Tarjetas sobre autores, obras y conceptos, con su documento de referencia.</p></div><button class="button primary" data-action="review">Empezar repaso</button></div>`;
 }
 function docRow(r) {
   const fav=state.favorites.includes(r.id), st=statusOf(r.id);
-  return `<article class="doc-row"><img class="doc-thumb" src="${r.pages[0]}" alt="" loading="lazy"><div class="doc-info"><button class="doc-title" data-action="open" data-id="${r.id}">${esc(r.title)}</button><p>${esc(groupById[r.group].title)} · ${r.format} · ${r.pages.length} ${r.pages.length===1?'página':'páginas'}</p><span class="statusbadge ${st}">${statusNames[st]}</span></div><button class="star ${fav?'selected':''}" data-action="favorite" data-id="${r.id}" aria-label="${fav?'Quitar de':'Añadir a'} favoritos: ${esc(r.title)}" aria-pressed="${fav}">${fav?'★':'☆'}</button><button class="button small" data-action="open" data-id="${r.id}">Estudiar</button></article>`;
+  return `<article class="doc-row"><img class="doc-thumb" src="${r.pages[0]}" alt="" loading="lazy"><div class="doc-info"><button class="doc-title" data-action="open" data-id="${r.id}">${esc(r.title)}</button><p>${esc(groupById[r.group].title)} · ${r.format} · ${r.pages.length} ${r.pages.length===1?'página':'páginas'}</p><span class="statusbadge ${st}">${statusNames[st]}</span>${studyPacks[r.id]?'<span class="study-badge">Resumen · 6 tarjetas · Test final</span>':''}</div><button class="star ${fav?'selected':''}" data-action="favorite" data-id="${r.id}" aria-label="${fav?'Quitar de':'Añadir a'} favoritos: ${esc(r.title)}" aria-pressed="${fav}">${fav?'★':'☆'}</button><button class="button small" data-action="open" data-id="${r.id}">Estudiar</button></article>`;
 }
 function library() {
   return `<div class="page-intro"><span class="eyebrow">TU BIBLIOTECA PERSONAL</span><h1>Todos tus apuntes.</h1><p>Tres carpetas PAU del primer trimestre y dos carpetas de documentos adicionales. Selecciona una carpeta para ver su contenido.</p></div><div class="filters"><input id="search" class="search" type="search" aria-label="Buscar por título o autor" placeholder="Buscar por título o autor…" value="${esc(query)}"><select id="group-filter" aria-label="Filtrar carpeta"><option value="all">Todas las carpetas</option>${folderOptions(groupFilter)}</select></div><div class="filter-tabs" aria-label="Filtrar por progreso">${[['all','Todos'],['pending','Pendientes'],['reading','En estudio'],['done','Estudiados'],['favorites','Favoritos']].map(([s,l])=>`<button class="chip ${statusFilter===s?'active':''}" data-action="status-filter" data-id="${s}" aria-pressed="${statusFilter===s}">${l}</button>`).join('')}</div><div id="results"></div>`;
@@ -100,6 +107,8 @@ function go(to){if(location.hash==='#'+to){section=to;render();}else location.ha
 window.addEventListener('hashchange',()=>{section=['inicio','apuntes','repasar','cuaderno'].includes(location.hash.slice(1))?location.hash.slice(1):'inicio';if(section==='repasar'&&!deck.length)startReview();render();window.scrollTo(0,0);});
 function openReader(id,page=0) {
   const r=byId[id];if(!r)return;readerId=id;pageIndex=Math.max(0,Math.min(r.pages.length-1,page));
+  resetReaderStudy();
+  $('#reader-study-button').hidden=!studyPacks[id];
   if(statusOf(id)==='pending')state.status[id]='reading';
   $('#reader-title').textContent=r.title;$('#reader-group').textContent=groupById[r.group].title;
   $('#page-select').innerHTML=r.pages.map((_,i)=>`<option value="${i}">${i+1}</option>`).join('');
@@ -109,7 +118,7 @@ function openReader(id,page=0) {
   $('#note-saved').textContent=storageOK?'Guardado automático':'Sin guardado local';
   updateReaderStar();showPage();if(!$('#reader').open)$('#reader').showModal();
 }
-function showPage(){const r=byId[readerId];$('#document-image').src=r.pages[pageIndex];$('#document-image').alt=`${r.title}. Página ${pageIndex+1} de ${r.pages.length}`;$('#page-select').value=String(pageIndex);$('#previous-page').disabled=pageIndex===0;$('#next-page').disabled=pageIndex===r.pages.length-1;$('#document-area').scrollTop=0;$('#document-area').scrollLeft=0;state.last={id:readerId,page:pageIndex};save();}
+function showPage(){const r=byId[readerId];$('#document-image').src=r.pages[pageIndex];$('#document-image').alt=`${r.title}. Página ${pageIndex+1} de ${r.pages.length}`;$('#page-select').value=String(pageIndex);$('#previous-page').disabled=pageIndex===0;const atEnd=pageIndex===r.pages.length-1;$('#next-page').disabled=atEnd&&!studyPacks[readerId];$('#next-page').textContent=atEnd&&studyPacks[readerId]?'Repaso final':'Siguiente';$('#next-page').setAttribute('aria-label',atEnd&&studyPacks[readerId]?'Ir al repaso final':'Página siguiente');$('#document-area').scrollTop=0;$('#document-area').scrollLeft=0;state.last={id:readerId,page:pageIndex};save();renderDocumentStudy();}
 function updateReaderStar(){const on=state.favorites.includes(readerId);$('#reader-star').textContent=on?'★ Favorito':'☆ Favorito';$('#reader-star').setAttribute('aria-pressed',String(on));}
 function toggleFav(id){if(state.favorites.includes(id))state.favorites=state.favorites.filter(x=>x!==id);else state.favorites.push(id);save();}
 $('#reader').addEventListener('close',()=>{readerId=null;render();});
@@ -126,6 +135,7 @@ document.addEventListener('input',e=>{if(e.target.id==='search'){query=e.target.
 document.addEventListener('change',e=>{if(e.target.id==='group-filter'){groupFilter=e.target.value;filterResults();}if(e.target.id==='review-group'){reviewGroup=e.target.value;startReview();renderFlash();}});
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action,id=b.dataset.id;
+  if(a.startsWith('study-')){handleStudyAction(b);return;}
   if(a==='group'){groupFilter=id;query='';statusFilter='all';go('apuntes');}
   else if(a==='library')go('apuntes');
   else if(a==='review'){startReview();go('repasar');}
@@ -136,6 +146,7 @@ document.addEventListener('click',e=>{
   else if(a==='close-reader')$('#reader').close();
   else if(a==='page-prev'&&pageIndex>0){pageIndex--;showPage();}
   else if(a==='page-next'&&pageIndex<byId[readerId].pages.length-1){pageIndex++;showPage();}
+  else if(a==='page-next'&&studyPacks[readerId])focusDocumentStudy();
   else if(a==='status-filter'){statusFilter=id;render();}
   else if(a==='reveal'){revealed=true;renderFlash();}
   else if(a==='rate'){state.ratings[deck[deckIndex].id]=id;save();deckIndex++;revealed=false;if(deckIndex>=deck.length)sessionDone=true;renderFlash();}
