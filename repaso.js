@@ -1,69 +1,4 @@
 'use strict';
-window.DOCUMENT_STUDY = {
-  r005: {
-    title: 'Hildegard von Bingen',
-    page: 1,
-    summary: [
-      'Hildegard von Bingen (1098–1179) pertenece a la Europa medieval.',
-      'Fue monja benedictina y abadesa del convento de Disibodenberg.',
-      'Su actividad intelectual incluyó la medicina y la filosofía, además de sus experiencias místicas.',
-      'Creó un conjunto de composiciones musicales religiosas. El documento destaca que todavía se interpretan.'
-    ],
-    cards: ['c033', 'c005', 'c006', 'c034', 'c035', 'c036'],
-    reflection: 'Explica con tus palabras por qué el documento la presenta como «mística, sabia y compositora». Relaciona cada término con un dato de su biografía.',
-    reflectionAnswer: 'Mística: el texto menciona sus visiones. Sabia: cultivó la medicina y la filosofía. Compositora: creó música religiosa que continúa interpretándose.',
-    questions: [
-      {
-        id: 'hildegard-epoca',
-        q: '¿En qué contexto histórico sitúa el documento a Hildegard von Bingen?',
-        options: ['En la Europa del Barroco', 'En la Europa medieval', 'En el Clasicismo vienés', 'En el Romanticismo alemán'],
-        correct: 1,
-        explanation: 'El primer apartado la presenta como una figura de la Europa medieval. El documento da las fechas 1098–1179.',
-        page: 1
-      },
-      {
-        id: 'hildegard-fechas',
-        q: '¿Qué fechas de vida aparecen junto a su nombre?',
-        options: ['1498–1579', '1598–1679', '1098–1179', '1798–1879'],
-        correct: 2,
-        explanation: 'Las fechas que aparecen junto a su nombre son 1098–1179; ayudan a situarla cronológicamente.',
-        page: 1
-      },
-      {
-        id: 'hildegard-orden',
-        q: '¿A qué orden religiosa perteneció?',
-        options: ['A la orden benedictina', 'A la orden franciscana', 'A la orden dominica', 'A la Compañía de Jesús'],
-        correct: 0,
-        explanation: 'El apartado biográfico indica que se ordenó como monja benedictina.',
-        page: 1
-      },
-      {
-        id: 'hildegard-cargo',
-        q: '¿Qué cargo y lugar se mencionan en su biografía?',
-        options: ['Maestra de capilla de la corte de Viena', 'Organista de la catedral de Leipzig', 'Directora de la ópera de Florencia', 'Abadesa del convento de Disibodenberg'],
-        correct: 3,
-        explanation: 'El documento dice que fue elegida abadesa del convento de Disibodenberg: un cargo de responsabilidad dentro de la comunidad religiosa.',
-        page: 1
-      },
-      {
-        id: 'hildegard-saber',
-        q: 'Además de la música, ¿qué dos campos del saber cultivó según el texto?',
-        options: ['La navegación y la cartografía', 'La medicina y la filosofía', 'La arquitectura y la ingeniería militar', 'El derecho mercantil y la economía'],
-        correct: 1,
-        explanation: 'El texto menciona expresamente la medicina y la filosofía para ilustrar la diversidad de su actividad intelectual.',
-        page: 1
-      },
-      {
-        id: 'hildegard-musica',
-        q: '¿Qué producción musical destaca el documento?',
-        options: ['Un catálogo de sinfonías para orquesta', 'Una colección de óperas para teatros públicos', 'Un conjunto de composiciones religiosas que todavía se interpretan', 'Una serie de conciertos para piano y orquesta'],
-        correct: 2,
-        explanation: 'El documento destaca sus composiciones musicales religiosas y la continuidad de su interpretación hasta la actualidad.',
-        page: 1
-      }
-    ]
-  }
-};
 
 let readerStudy;
 function resetReaderStudy() {
@@ -82,10 +17,10 @@ function renderDocumentStudy() {
   target.hidden=!visible;
   if(!visible){target.innerHTML='';return;}
   const tabs=[['summary','Resumen'],['cards','Tarjetas'],['test','Test final']];
-  target.innerHTML=`<div class="study-heading"><span class="eyebrow">HAS LLEGADO AL FINAL</span><h2>Comprueba lo que has aprendido</h2><p>Repaso de ${esc(pack.title)} · Fuente: página ${pack.page} de este documento.</p></div><div class="study-tabs" aria-label="Tipo de repaso">${tabs.map(([id,label])=>`<button class="button small ${readerStudy.mode===id?'primary':''}" data-action="study-mode" data-id="${id}" aria-pressed="${readerStudy.mode===id}">${label}</button>`).join('')}</div>${documentStudyHistory()}<div id="study-content">${readerStudy.mode==='summary'?renderDocumentSummary(pack):readerStudy.mode==='cards'?renderDocumentCards():renderDocumentTest(pack)}</div>`;
+  target.innerHTML=`<div class="study-heading"><span class="eyebrow">HAS LLEGADO AL FINAL</span><h2>Comprueba lo que has aprendido</h2><p>Repaso de ${esc(pack.title)} · Basado en el contenido escrito del documento.</p></div><div class="study-tabs" aria-label="Tipo de repaso">${tabs.map(([id,label])=>`<button class="button small ${readerStudy.mode===id?'primary':''}" data-action="study-mode" data-id="${id}" aria-pressed="${readerStudy.mode===id}">${label}</button>`).join('')}</div>${documentStudyHistory()}<div id="study-content">${readerStudy.mode==='summary'?renderDocumentSummary(pack):readerStudy.mode==='cards'?renderDocumentCards():renderDocumentTest(pack)}</div>`;
 }
 function renderDocumentSummary(pack) {
-  return `<h3>Qué conviene recordar</h3><ul class="study-summary">${pack.summary.map(point=>`<li>${esc(point)}</li>`).join('')}</ul><div class="study-reflection"><h3>Explícalo con tus palabras</h3><p>${esc(pack.reflection)}</p><details><summary>Ver una respuesta orientativa</summary><p>${esc(pack.reflectionAnswer)}</p></details></div><p class="study-caption">Este repaso se centra en el apartado biográfico del documento.</p><div class="study-actions"><button class="button" data-action="study-mode" data-id="cards">Repasar 6 tarjetas</button><button class="button primary" data-action="study-mode" data-id="test">Hacer el test</button></div>`;
+  return `<h3>Qué conviene recordar</h3><ul class="study-summary">${pack.summary.map(point=>`<li>${esc(point.text)} <button class="textbutton study-page-reference" data-action="study-source" data-page="${point.page}" aria-label="Releer página ${point.page}">p. ${point.page}</button></li>`).join('')}</ul><div class="study-reflection"><h3>Explícalo con tus palabras</h3><p>${esc(pack.reflection)}</p><details><summary>Ver una respuesta orientativa</summary><p>${esc(pack.reflectionAnswer)}</p></details></div><p class="study-caption">${esc(pack.note)}</p><div class="study-actions"><button class="button" data-action="study-mode" data-id="cards">Repasar ${pack.cards.length} tarjetas</button><button class="button primary" data-action="study-mode" data-id="test">Hacer el test</button></div>`;
 }
 function renderDocumentCards() {
   const cards=documentStudyCards(),index=readerStudy.cardIndex;
@@ -95,7 +30,7 @@ function renderDocumentCards() {
 }
 function renderDocumentTest(pack) {
   const graded=readerStudy.submitted, score=pack.questions.filter(q=>readerStudy.answers[q.id]===q.correct).length;
-  const result=graded?`<div id="study-result" class="study-result" tabindex="-1" role="status"><h3>Resultado: ${score} de ${pack.questions.length}</h3><p>${score===pack.questions.length?'Has respondido correctamente a todas las preguntas.':'Revisa las explicaciones y vuelve a la página de referencia para resolver tus dudas.'}</p></div>`:'<p class="study-caption">6 preguntas · Una respuesta por pregunta. Responde a todas y pulsa «Corregir test».</p>';
+  const result=graded?`<div id="study-result" class="study-result" tabindex="-1" role="status"><h3>Resultado: ${score} de ${pack.questions.length}</h3><p>${score===pack.questions.length?'Has respondido correctamente a todas las preguntas.':'Revisa las explicaciones y vuelve a la página de referencia para resolver tus dudas.'}</p></div>`:`<p class="study-caption">${pack.questions.length} preguntas · Una respuesta por pregunta. Responde a todas y pulsa «Corregir test».</p>`;
   return `${result}<form id="study-test-form">${pack.questions.map((q,i)=>{
     const selected=readerStudy.answers[q.id],correct=selected===q.correct;
     return `<fieldset class="study-question ${graded?(correct?'answered-correct':'answered-wrong'):''}"><legend>${i+1}. ${esc(q.q)}</legend><div class="study-options">${q.options.map((option,j)=>`<label class="study-option ${graded&&j===q.correct?'option-correct':''} ${graded&&j===selected&&!correct?'option-wrong':''}"><input type="radio" name="${q.id}" value="${j}" data-study-question="${q.id}" ${selected===j?'checked':''} ${graded?'disabled':''} required><span>${esc(option)}</span></label>`).join('')}</div>${graded?`<div class="study-explanation"><strong>${correct?'Correcto.':'Respuesta correcta: '+esc(q.options[q.correct])+'.'}</strong><p>${esc(q.explanation)}</p><button type="button" class="textbutton" data-action="study-source" data-page="${q.page}">Releer página ${q.page}</button></div>`:''}</fieldset>`;
@@ -110,6 +45,7 @@ function focusDocumentStudy(mode) {
 }
 function handleStudyAction(button) {
   const action=button.dataset.action, id=button.dataset.id;
+  if(action==='study-library'){groupFilter='all';query='';statusFilter='study';go('apuntes');return;}
   if(action==='study-example'){openReader('r005');focusDocumentStudy();return;}
   if(!studyPacks[readerId])return;
   if(action==='study-open')focusDocumentStudy();

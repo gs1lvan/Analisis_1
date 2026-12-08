@@ -2,7 +2,7 @@ COMPÁS · ANÁLISIS MUSICAL
 ========================
 
 Primera versión preparada con los 49 archivos de «Analisis musical.zip».
-Incluye 149 páginas de lectura, 32 tarjetas iniciales y los archivos originales.
+Incluye 149 páginas de lectura, 111 tarjetas de repaso y los archivos originales.
 
 QUÉ PUEDES HACER
 - Buscar documentos por título y autor, y filtrar por carpeta o progreso.
@@ -78,3 +78,11 @@ materiales.js    Catálogo y tarjetas iniciales.
 originales/      Los 49 archivos originales.
 paginas/         Vistas de lectura de las 149 páginas.
 compose.yaml     Ejemplo opcional de servidor web con Docker.
+
+REPASO DE TEXTOS
+18 documentos de texto incluyen resumen, tarjetas y test final.
+Los tests suman 94 preguntas con explicaciones y referencia de página.
+En Inicio pulsa «Ver documentos con repaso» o utiliza el filtro «Con repaso».
+Las partituras y los esquemas gráficos se conservan como consulta.
+En los modelos de examen mixtos solo se utiliza el contenido escrito.
+Los resultados se incluyen al guardar una copia del progreso.
