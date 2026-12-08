@@ -1,0 +1,80 @@
+COMPÁS · ANÁLISIS MUSICAL
+========================
+
+Primera versión preparada con los 49 archivos de «Analisis musical.zip».
+Incluye 149 páginas de lectura, 32 tarjetas iniciales y los archivos originales.
+
+QUÉ PUEDES HACER
+- Buscar documentos por título y autor, y filtrar por carpeta o progreso.
+- Leer imágenes y PDF dentro de la app, página a página, con zoom.
+- Abrir o descargar el archivo original.
+- Marcar favoritos y documentos pendientes, en estudio o estudiados.
+- Escribir notas por documento y usar una guía de análisis.
+- Repasar con tarjetas, consultar su fuente y crear tarjetas propias.
+- Exportar y recuperar el progreso como archivo JSON.
+
+ABRIR EN UN ORDENADOR
+1. Descomprime todo el ZIP.
+2. Abre index.html en un navegador actualizado.
+3. Conserva juntas todas las carpetas y archivos.
+
+No necesita Internet ni librerías externas. Algunos navegadores limitan el
+guardado al abrir un archivo local. Si ocurre, usa una dirección web del NAS
+y guarda una copia del progreso antes de cerrar.
+
+USAR EN EL MÓVIL DESDE TU NAS
+Nextcloud puede conservar y descargar los archivos. Su vista previa no sirve
+como alojamiento para ejecutar esta app. Para usarla con comodidad, publica
+la carpeta descomprimida con un servidor web de tu NAS o una VM con Docker.
+
+Ejemplo con Docker Compose:
+1. Copia esta carpeta completa a la máquina que ejecuta Docker.
+2. Dentro de ella, ejecuta: docker compose up -d
+3. Abre en el móvil: http://IP_DE_LA_MAQUINA_DOCKER:8087
+
+El archivo compose.yaml incluido utiliza nginx y sirve la carpeta en modo
+de solo lectura. El puerto 8087 es un ejemplo: puedes cambiarlo si está ocupado.
+El contenedor descargará nginx al iniciarse por primera vez.
+Para el acceso desde fuera puedes utilizar tu conexión Tailscale habitual a
+esa máquina. La aplicación no configura el NAS, Nextcloud, Tailscale ni acceso
+público. No se ha conectado a tu NAS desde esta conversación.
+
+PROGRESO Y COPIAS
+El progreso se guarda en localStorage del navegador: notas, favoritos,
+documentos estudiados, última página y tarjetas personales.
+Cada navegador y cada dirección web mantienen su propio progreso.
+No hay cuenta de usuario ni sincronización automática entre dispositivos.
+Usa «Guardar copia del progreso» y «Recuperar copia» para trasladarlo.
+Recuperar una copia sustituye el progreso actual tras pedir confirmación.
+Si cambias la dirección de la app o limpias los datos del navegador,
+necesitarás importar tu copia para recuperar el trabajo.
+
+SOBRE LOS CONTENIDOS
+Las cinco carpetas se conservan como bloques. Los nombres originales se
+mantienen en el catálogo, aunque los archivos internos usan identificadores.
+Todos los originales están incluidos sin cambios. Las páginas WebP son
+vistas de lectura; usa «Abrir original» para consultar los detalles originales.
+
+Las tarjetas son una ayuda inicial basada en los materiales adjuntos, con
+documento y página de referencia. No sustituyen los apuntes ni las clases.
+Los documentos de la PAU 2025-2026 se conservan tal como se recibieron y no
+se han actualizado a otras convocatorias. El ZIP no contiene archivos de
+audio; esta versión no reproduce las audiciones.
+
+Diferencias detectadas y señaladas también en el visor:
+- «Zefiro torna»: la partitura es la ciaccona a dos voces de 1632; el listado
+  de audiciones propone el madrigal del Sexto libro a cinco voces.
+- El artículo de Cecilia Mercadal analiza «Cruda Amarilli». Se conserva
+  como contexto del madrigal, sin presentarlo como análisis de Zefiro torna.
+
+Esta entrega es una aplicación web estática para abrir o alojar en tu NAS.
+No es un APK y no instala servicios en tus equipos.
+
+ARCHIVOS
+index.html       Entrada de la app.
+estilo.css       Diseño adaptable a móvil y ordenador.
+app.js           Visor, notas, progreso y repaso.
+materiales.js    Catálogo y tarjetas iniciales.
+originales/      Los 49 archivos originales.
+paginas/         Vistas de lectura de las 149 páginas.
+compose.yaml     Ejemplo opcional de servidor web con Docker.

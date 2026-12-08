@@ -1,0 +1,8 @@
+services:
+  compas:
+    image: nginx:stable-alpine
+    ports:
+      - "8087:80"
+    volumes:
+      - ./:/usr/share/nginx/html:ro
+    restart: unless-stopped
